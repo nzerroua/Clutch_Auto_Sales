@@ -1,24 +1,27 @@
-// File: src/utils/mailer.js
 import nodemailer from "nodemailer";
 
-// Create a reusable transporter using SMTP
 const transporter = nodemailer.createTransport({
-  service: "gmail", // You can change to "smtp.example.com" if not using Gmail
+  service: "gmail",
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
   },
 });
 
-// Send email utility
 export const sendEmail = async ({ to, subject, text, html }) => {
+  // Temporarily disable email notifications
+  if (process.env.ENABLE_EMAIL_NOTIFICATIONS !== "true") {
+    console.log("Email notifications disabled.");
+    return;
+  }
+
   try {
     const info = await transporter.sendMail({
       from: `"Clutch Auto Sales" <${process.env.EMAIL_USER}>`,
       to,
       subject,
       text,
-      html, // Optional HTML support
+      html,
     });
     console.log("📧 Email sent:", info.messageId);
   } catch (err) {
